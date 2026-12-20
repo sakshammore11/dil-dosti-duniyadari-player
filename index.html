@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dil Dosti Duniyadaari — Mazghar Episode Player & Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">3D</div>
+        <div>
+          <h1>Dil Dosti Duniyadaari</h1>
+          <p class="subtitle">Mazghar Episode Player &amp; Season Tracker</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="whereAmIBtn" class="pill-status" title="Jump to your current episode">
+          <span class="pulse-dot"></span>
+          <span id="whereAmIText">Currently on Ep 1</span>
+        </button>
+
+        <div class="random-group">
+          <button id="randomAnyBtn" class="btn btn-accent" title="Play a random episode from all 202 episodes">
+            🎲 Random Episode
+          </button>
+          <button id="randomUnwatchedBtn" class="btn btn-ghost" title="Play a random unwatched episode">
+            🎲 Unwatched
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Season Progress & Resume Banner -->
+    <section class="tracker-banner" aria-label="Season Progress">
+      <div class="tracker-info">
+        <div class="tracker-labels">
+          <span class="eyebrow">YOUR MAZGHAR JOURNEY</span>
+          <h2 id="trackerHeadline">Episode 1 of 300</h2>
+          <p id="trackerSubline" class="muted">Loading your progress...</p>
+        </div>
+        <div class="tracker-controls">
+          <form id="jumpForm" class="jump-form">
+            <label for="jumpInput" class="sr-only">Jump to episode number</label>
+            <input id="jumpInput" type="number" min="1" max="300" placeholder="Ep #" />
+            <button type="submit" class="btn btn-secondary">Go</button>
+          </form>
+          <button id="completeAndNextBtn" class="btn btn-primary">
+            ✓ Mark Watched &amp; Next →
+          </button>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progressCount">0 / 202 available episodes watched</span>
+          <span id="progressPercent">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Player Stage -->
+    <section class="player-stage" id="playerStage">
+      <div class="video-column">
+        <div class="video-wrapper">
+          <iframe
+            id="ytPlayer"
+            src=""
+            title="Dil Dosti Duniyadaari Episode Player"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <div class="player-bar">
+          <div class="player-nav">
+            <button id="prevEpBtn" class="btn btn-secondary">← Prev</button>
+            <button id="toggleWatchedBtn" class="btn btn-secondary">✓ Mark Watched</button>
+            <button id="toggleBookmarkBtn" class="btn btn-secondary" title="Bookmark this episode">☆ Bookmark</button>
+            <button id="shuffleNextBtn" class="btn btn-accent">🎲 Shuffle</button>
+            <button id="nextEpBtn" class="btn btn-secondary">Next →</button>
+          </div>
+          <a id="openYoutubeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-youtube">
+            Open on YouTube ↗
+          </a>
+        </div>
+        <p class="embed-hint muted">
+          Tip: If a video says "Video unavailable" inside the embed due to channel restrictions, click <strong>Open on YouTube ↗</strong> to watch it directly on YouTube.
+        </p>
+      </div>
+
+      <aside class="episode-details-card">
+        <div class="details-header">
+          <span id="activeEpBadge" class="ep-badge">EP 1</span>
+          <span id="activeArcBadge" class="arc-badge">Arrival at Mazghar</span>
+          <span id="activeDurationBadge" class="dur-badge">21:57</span>
+        </div>
+
+        <h2 id="activeTitle" class="active-title">Loading...</h2>
+        <p id="activeRawTitle" class="raw-title muted"></p>
+
+        <div class="summary-box">
+          <h3>Episode Summary</h3>
+          <p id="activeSummary"></p>
+        </div>
+
+        <div class="note-box">
+          <div class="note-header">
+            <label for="personalNoteInput">My Personal Note / Timestamp</label>
+            <span id="noteSavedStatus" class="note-saved muted"></span>
+          </div>
+          <textarea
+            id="personalNoteInput"
+            rows="3"
+            placeholder="Jot down where you paused (e.g. '12:40') or your favorite moment from this episode..."
+          ></textarea>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Episode Catalog -->
+    <section class="catalog-section" aria-label="All Episodes">
+      <div class="catalog-header">
+        <div>
+          <h2>All Episodes</h2>
+          <p class="muted">
+            202 full episodes available across Zee Marathi's official YouTube playlists (Episodes 1–300).
+          </p>
+        </div>
+        <div class="catalog-filters">
+          <input
+            id="searchInput"
+            type="search"
+            class="search-input"
+            placeholder="Search by ep #, title, or keyword..."
+          />
+          <select id="arcFilter" class="select-input" aria-label="Filter by story arc">
+            <option value="all">All Story Arcs</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-tabs" role="tablist">
+        <button class="tab-btn active" data-filter="all">All (<span id="countAll">0</span>)</button>
+        <button class="tab-btn" data-filter="unwatched">Unwatched (<span id="countUnwatched">0</span>)</button>
+        <button class="tab-btn" data-filter="watched">Watched (<span id="countWatched">0</span>)</button>
+        <button class="tab-btn" data-filter="bookmarked">Bookmarked (<span id="countBookmarked">0</span>)</button>
+      </div>
+
+      <div id="episodeGrid" class="episode-grid"></div>
+      <div id="emptyState" class="empty-state hidden">
+        <p>No episodes match your current search or filter.</p>
+        <button id="clearFiltersBtn" class="btn btn-secondary">Clear Filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="muted">
+        Progress is saved automatically in your browser. Missing some episode numbers (like Ep 6 or 148–172)? Zee Marathi didn't upload those individual episodes to YouTube—they're available on ZEE5.
+      </p>
+      <div class="footer-actions">
+        <button id="exportProgressBtn" class="btn btn-ghost btn-sm">Export Progress</button>
+        <label class="btn btn-ghost btn-sm import-label">
+          Import Progress
+          <input id="importProgressInput" type="file" accept="application/json" hidden />
+        </label>
+        <button id="resetProgressBtn" class="btn btn-ghost btn-sm danger-text">Reset Progress</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/episodes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
