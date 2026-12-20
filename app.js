@@ -14,6 +14,7 @@
     notes: {},
     filter: 'all',
     arc: 'all',
+    source: 'all',
     search: '',
   };
 
@@ -33,12 +34,17 @@
     progressPercent: document.getElementById('progressPercent'),
     playerStage: document.getElementById('playerStage'),
     ytPlayer: document.getElementById('ytPlayer'),
+    zee5PlayerCard: document.getElementById('zee5PlayerCard'),
+    zee5Thumb: document.getElementById('zee5Thumb'),
+    zee5CardTitle: document.getElementById('zee5CardTitle'),
+    zee5PlayBtn: document.getElementById('zee5PlayBtn'),
     prevEpBtn: document.getElementById('prevEpBtn'),
     toggleWatchedBtn: document.getElementById('toggleWatchedBtn'),
     toggleBookmarkBtn: document.getElementById('toggleBookmarkBtn'),
     shuffleNextBtn: document.getElementById('shuffleNextBtn'),
     nextEpBtn: document.getElementById('nextEpBtn'),
-    openYoutubeLink: document.getElementById('openYoutubeLink'),
+    openExternalLink: document.getElementById('openExternalLink'),
+    embedHint: document.getElementById('embedHint'),
     activeEpBadge: document.getElementById('activeEpBadge'),
     activeArcBadge: document.getElementById('activeArcBadge'),
     activeDurationBadge: document.getElementById('activeDurationBadge'),
@@ -48,6 +54,7 @@
     personalNoteInput: document.getElementById('personalNoteInput'),
     noteSavedStatus: document.getElementById('noteSavedStatus'),
     searchInput: document.getElementById('searchInput'),
+    sourceFilter: document.getElementById('sourceFilter'),
     arcFilter: document.getElementById('arcFilter'),
     episodeGrid: document.getElementById('episodeGrid'),
     emptyState: document.getElementById('emptyState'),
@@ -174,7 +181,7 @@
     el.trackerSubline.textContent = `${ep.title} • ${ep.arc} (${ep.duration})`;
 
     el.progressFill.style.width = `${pct}%`;
-    el.progressCount.textContent = `${watchedCount} / ${total} available episodes watched`;
+    el.progressCount.textContent = `${watchedCount} / ${total} episodes watched`;
     el.progressPercent.textContent = `${pct}%`;
   }
 
@@ -182,12 +189,35 @@
     const ep = getCurrentEpisode();
     if (!ep) return;
 
-    const targetSrc = `https://www.youtube.com/embed/${ep.videoId}?rel=0${autoplay ? '&autoplay=1' : ''}`;
-    if (el.ytPlayer.dataset.videoId !== ep.videoId || autoplay) {
-      el.ytPlayer.src = targetSrc;
-      el.ytPlayer.dataset.videoId = ep.videoId;
+    if (ep.source === 'zee5') {
+      el.ytPlayer.classList.add('hidden');
+      el.ytPlayer.src = '';
+      el.ytPlayer.dataset.videoId = '';
+      el.zee5PlayerCard.classList.remove('hidden');
+      el.zee5Thumb.src = ep.thumbnail;
+      el.zee5CardTitle.textContent = `Episode ${ep.episode}: ${ep.title}`;
+      el.zee5PlayBtn.href = ep.watchUrl;
+
+      el.openExternalLink.href = ep.watchUrl;
+      el.openExternalLink.textContent = 'Open on ZEE5 ↗';
+      el.openExternalLink.classList.remove('btn-youtube');
+      el.openExternalLink.classList.add('btn-zee5');
+      el.embedHint.innerHTML = 'This episode is hosted on <strong>ZEE5</strong> (free, no sign-in required) and opens in a new tab.';
+    } else {
+      el.zee5PlayerCard.classList.add('hidden');
+      el.ytPlayer.classList.remove('hidden');
+      const targetSrc = `https://www.youtube.com/embed/${ep.videoId}?rel=0${autoplay ? '&autoplay=1' : ''}`;
+      if (el.ytPlayer.dataset.videoId !== ep.videoId || autoplay) {
+        el.ytPlayer.src = targetSrc;
+        el.ytPlayer.dataset.videoId = ep.videoId;
+      }
+
+      el.openExternalLink.href = ep.watchUrl;
+      el.openExternalLink.textContent = 'Open on YouTube ↗';
+      el.openExternalLink.classList.remove('btn-zee5');
+      el.openExternalLink.classList.add('btn-youtube');
+      el.embedHint.innerHTML = 'Tip: If a YouTube video says "Video unavailable" inside the embed due to channel restrictions, click <strong>Open on YouTube ↗</strong> to watch it directly.';
     }
-    el.openYoutubeLink.href = ep.youtubeUrl;
 
     const idx = getEpIndex(ep.episode);
     el.prevEpBtn.disabled = idx <= 0;
@@ -223,6 +253,7 @@
       if (state.filter === 'watched' && !state.watched.has(ep.episode)) return false;
       if (state.filter === 'unwatched' && state.watched.has(ep.episode)) return false;
       if (state.filter === 'bookmarked' && !state.bookmarks.has(ep.episode)) return false;
+      if (state.source !== 'all' && ep.source !== state.source) return false;
       if (state.arc !== 'all' && ep.arc !== state.arc) return false;
 
       if (q) {
@@ -267,15 +298,20 @@
           ? '<span class="thumb-status watched">✓ WATCHED</span>'
           : '';
 
+      const isZ5 = ep.source === 'zee5';
+      const sourceTag = isZ5
+        ? '<span class="source-tag z5">ZEE5</span>'
+        : '<span class="source-tag yt">YT</span>';
+
       card.innerHTML = `
         <div class="thumb-wrap" data-play="${ep.episode}">
-          <img src="https://i.ytimg.com/vi/${ep.videoId}/mqdefault.jpg" alt="Episode ${ep.episode} thumbnail" loading="lazy" />
+          <img src="${ep.thumbnail}" alt="Episode ${ep.episode} thumbnail" loading="lazy" />
           <span class="thumb-ep">EP ${ep.episode}</span>
           <span class="thumb-dur">${ep.duration}</span>
           ${statusHtml}
         </div>
         <div class="ep-body">
-          <div class="ep-arc">${ep.arc}${isBookmarked ? ' • ★' : ''}</div>
+          <div class="ep-arc">${ep.arc}${sourceTag}${isBookmarked ? ' • ★' : ''}</div>
           <h3 class="ep-title">${escapeHtml(ep.title)}</h3>
           <p class="ep-summary">${escapeHtml(ep.summary)}</p>
           <div class="ep-actions">
@@ -285,8 +321,8 @@
                 ${isWatched ? '✓' : 'Mark ✓'}
               </button>
             </div>
-            <a class="btn btn-sm btn-ghost" href="${ep.youtubeUrl}" target="_blank" rel="noopener noreferrer">
-              YouTube ↗
+            <a class="btn btn-sm btn-ghost" href="${ep.watchUrl}" target="_blank" rel="noopener noreferrer">
+              ${isZ5 ? 'ZEE5 ↗' : 'YouTube ↗'}
             </a>
           </div>
         </div>
@@ -388,6 +424,11 @@
       renderCatalog();
     });
 
+    el.sourceFilter.addEventListener('change', (e) => {
+      state.source = e.target.value;
+      renderCatalog();
+    });
+
     el.arcFilter.addEventListener('change', (e) => {
       state.arc = e.target.value;
       renderCatalog();
@@ -404,9 +445,11 @@
 
     el.clearFiltersBtn.addEventListener('click', () => {
       state.search = '';
+      state.source = 'all';
       state.arc = 'all';
       state.filter = 'all';
       el.searchInput.value = '';
+      el.sourceFilter.value = 'all';
       el.arcFilter.value = 'all';
       document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.filter === 'all'));
       renderCatalog();

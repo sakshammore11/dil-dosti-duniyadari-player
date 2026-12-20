@@ -27,7 +27,7 @@
         </button>
 
         <div class="random-group">
-          <button id="randomAnyBtn" class="btn btn-accent" title="Play a random episode from all 202 episodes">
+          <button id="randomAnyBtn" class="btn btn-accent" title="Play a random episode from all 300 episodes">
             🎲 Random Episode
           </button>
           <button id="randomUnwatchedBtn" class="btn btn-ghost" title="Play a random unwatched episode">
@@ -63,7 +63,7 @@
           <div id="progressFill" class="progress-fill" style="width: 0%"></div>
         </div>
         <div class="progress-meta">
-          <span id="progressCount">0 / 202 available episodes watched</span>
+          <span id="progressCount">0 / 300 episodes watched</span>
           <span id="progressPercent">0%</span>
         </div>
       </div>
@@ -80,6 +80,17 @@
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen
           ></iframe>
+          <div id="zee5PlayerCard" class="zee5-player-card hidden">
+            <img id="zee5Thumb" src="" alt="ZEE5 episode thumbnail" />
+            <div class="zee5-overlay">
+              <span class="zee5-pill">ZEE5 • FREE • NO SIGN-IN</span>
+              <h3 id="zee5CardTitle">Episode</h3>
+              <p class="muted">This episode wasn't uploaded to YouTube by Zee Marathi, so it streams directly on ZEE5.</p>
+              <a id="zee5PlayBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-lg">
+                ▶ Watch Episode on ZEE5 ↗
+              </a>
+            </div>
+          </div>
         </div>
 
         <div class="player-bar">
@@ -90,12 +101,12 @@
             <button id="shuffleNextBtn" class="btn btn-accent">🎲 Shuffle</button>
             <button id="nextEpBtn" class="btn btn-secondary">Next →</button>
           </div>
-          <a id="openYoutubeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-youtube">
+          <a id="openExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-youtube">
             Open on YouTube ↗
           </a>
         </div>
-        <p class="embed-hint muted">
-          Tip: If a video says "Video unavailable" inside the embed due to channel restrictions, click <strong>Open on YouTube ↗</strong> to watch it directly on YouTube.
+        <p id="embedHint" class="embed-hint muted">
+          Tip: If a YouTube video says "Video unavailable" inside the embed due to channel restrictions, click <strong>Open on YouTube ↗</strong> to watch it directly.
         </p>
       </div>
 
@@ -134,7 +145,7 @@
         <div>
           <h2>All Episodes</h2>
           <p class="muted">
-            202 full episodes available across Zee Marathi's official YouTube playlists (Episodes 1–300).
+            Complete 300-episode collection: 202 on YouTube + 98 missing episodes linked from ZEE5 (no sign-in required).
           </p>
         </div>
         <div class="catalog-filters">
@@ -144,6 +155,11 @@
             class="search-input"
             placeholder="Search by ep #, title, or keyword..."
           />
+          <select id="sourceFilter" class="select-input" aria-label="Filter by source">
+            <option value="all">All Sources (300)</option>
+            <option value="youtube">YouTube (202)</option>
+            <option value="zee5">ZEE5 (98)</option>
+          </select>
           <select id="arcFilter" class="select-input" aria-label="Filter by story arc">
             <option value="all">All Story Arcs</option>
           </select>
@@ -168,7 +184,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <p class="muted">
-        Progress is saved automatically in your browser. Missing some episode numbers (like Ep 6 or 148–172)? Zee Marathi didn't upload those individual episodes to YouTube—they're available on ZEE5.
+        Progress is saved automatically in your browser. All 300 episodes of Dil Dosti Duniyadaari are included via Zee Marathi's YouTube playlists and ZEE5.
       </p>
       <div class="footer-actions">
         <button id="exportProgressBtn" class="btn btn-ghost btn-sm">Export Progress</button>

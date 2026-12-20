@@ -3,6 +3,7 @@ from pathlib import Path
 
 ROOT = Path('/Users/sakshammore/.gemini/antigravity/scratch/dil-dosti-duniyadari-player')
 raw = json.loads((ROOT / 'data' / 'raw_videos.json').read_text(encoding='utf-8'))
+zee5_missing = json.loads((ROOT / 'data' / 'zee5_missing.json').read_text(encoding='utf-8'))
 
 SPECIFIC_SUMMARIES = {
     1: ("Reshma's Unique Train Journey", "Reshma boards a train to Mumbai carrying her hopes and a sudden life turn, setting off the chain of events that brings her to Mazghar and the five roommates."),
@@ -24,6 +25,7 @@ SPECIFIC_SUMMARIES = {
     109: ("Mom's Surprise Visit Reveals Many Secrets", "An unexpected visit from mom puts the roommates on edge as hidden secrets start spilling out."),
     112: ("Reshma Feels Uncomfortable", "An awkward situation leaves Reshma uncomfortable, prompting her friends to step in and support her."),
     132: ("Out of Gas — Roasting Papad on an Iron!", "When the cooking gas runs out, the resourceful Mazghar roommates improvise by roasting papad on a clothes iron."),
+    148: ("Meenal Offers Anna a Place to Stay", "Meenal offers Anna to stay in their house despite K.K.'s objection. Later, a disguised Aashu gets caught by Meenal twice and is kicked out of the house."),
     250: ("Ashu Becomes Santa Claus for Ana", "In a heartwarming holiday-themed episode, Ashu (Anna) dresses up as Santa Claus to bring joy to Ana."),
     257: ("Whatever Happened Between the Two Turned Out Great", "Lalit and Swanandi's track takes a sweet, positive turn, leaving everyone smiling."),
     283: ("One-Sided Love", "Emotions run high as Reshma, Kaivalya, and Meenal navigate the complexities of unrequited feelings."),
@@ -57,30 +59,58 @@ for v in raw:
         if has_marathi and not prev_marathi:
             ep_map[ep] = v
 
+zee5_map = {item["episode"]: item for item in zee5_missing}
+
 episodes = []
-for ep in sorted(ep_map):
-    v = ep_map[ep]
+for ep in range(1, 301):
     arc_name, arc_desc = get_arc(ep)
     if ep in SPECIFIC_SUMMARIES:
         short_title, summary = SPECIFIC_SUMMARIES[ep]
     else:
         short_title = f"Episode {ep} — {arc_name}"
         summary = f"Part of the '{arc_name}' chapter: {arc_desc}"
-    episodes.append({
-        "episode": ep,
-        "videoId": v["videoId"],
-        "youtubeUrl": f"https://www.youtube.com/watch?v={v['videoId']}",
-        "duration": v.get("duration") or "~21m",
-        "title": short_title,
-        "rawTitle": v["title"],
-        "arc": arc_name,
-        "summary": summary,
-        "hasSpecificSummary": ep in SPECIFIC_SUMMARIES,
-    })
+
+    if ep in ep_map:
+        v = ep_map[ep]
+        episodes.append({
+            "episode": ep,
+            "source": "youtube",
+            "videoId": v["videoId"],
+            "watchUrl": f"https://www.youtube.com/watch?v={v['videoId']}",
+            "thumbnail": f"https://i.ytimg.com/vi/{v['videoId']}/mqdefault.jpg",
+            "duration": v.get("duration") or "~21m",
+            "title": short_title,
+            "rawTitle": v["title"],
+            "arc": arc_name,
+            "summary": summary,
+            "hasSpecificSummary": ep in SPECIFIC_SUMMARIES,
+        })
+    elif ep in zee5_map:
+        z = zee5_map[ep]
+        # Extract air date if present in ZEE5 title
+        m_date = re.search(r'Episode\s+\d+\s+-\s+([A-Za-z]+\s+\d+,\s+\d{4})', z["title"])
+        date_str = m_date.group(1) if m_date else ""
+        if ep not in SPECIFIC_SUMMARIES and date_str:
+            short_title = f"Episode {ep} ({date_str})"
+        episodes.append({
+            "episode": ep,
+            "source": "zee5",
+            "videoId": None,
+            "watchUrl": z["zee5Url"],
+            "thumbnail": z["thumbnail"],
+            "duration": z.get("duration") or "22:00",
+            "title": short_title,
+            "rawTitle": z["title"],
+            "arc": arc_name,
+            "summary": summary,
+            "hasSpecificSummary": ep in SPECIFIC_SUMMARIES,
+        })
 
 (ROOT / 'data' / 'episodes.json').write_text(json.dumps(episodes, ensure_ascii=False, indent=2), encoding='utf-8')
 (ROOT / 'data' / 'episodes.js').write_text(
     "window.EPISODES_DATA = " + json.dumps(episodes, ensure_ascii=False) + ";\n",
     encoding='utf-8'
 )
-print(f"Built {len(episodes)} episodes (Ep {episodes[0]['episode']} to Ep {episodes[-1]['episode']})")
+yt_count = sum(1 for e in episodes if e["source"] == "youtube")
+z5_count = sum(1 for e in episodes if e["source"] == "zee5")
+print(f"Built {len(episodes)} total episodes: {yt_count} YouTube + {z5_count} ZEE5")
